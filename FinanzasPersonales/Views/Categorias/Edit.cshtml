@@ -1,0 +1,25 @@
+@model CategoriaDto
+@{
+    ViewData["Title"] = "Editar categoría";
+}
+
+<h1>Editar categoría</h1>
+<hr />
+
+<div class="row">
+    <div class="col-md-6">
+        <form asp-action="Edit" method="post">
+            @* El Id viaja oculto para saber qué registro modificar *@
+            <input type="hidden" asp-for="Id" />
+
+            <partial name="_Formulario" model="Model" />
+
+            <button type="submit" class="btn btn-primary">Guardar cambios</button>
+            <a asp-action="Index" class="btn btn-secondary">Volver</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

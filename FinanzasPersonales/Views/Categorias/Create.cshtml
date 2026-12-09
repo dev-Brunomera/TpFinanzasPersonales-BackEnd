@@ -1,0 +1,22 @@
+@model CategoriaDto
+@{
+    ViewData["Title"] = "Nueva categoría";
+}
+
+<h1>Nueva categoría</h1>
+<hr />
+
+<div class="row">
+    <div class="col-md-6">
+        <form asp-action="Create" method="post">
+            <partial name="_Formulario" model="Model" />
+
+            <button type="submit" class="btn btn-success">Guardar</button>
+            <a asp-action="Index" class="btn btn-secondary">Volver</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

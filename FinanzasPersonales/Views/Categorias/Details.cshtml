@@ -1,0 +1,25 @@
+@model CategoriaDto
+@{
+    ViewData["Title"] = "Detalle de categoría";
+}
+
+<h1>Detalle de categoría</h1>
+<hr />
+
+<dl class="row">
+    <dt class="col-sm-3">@Html.DisplayNameFor(m => m.Nombre)</dt>
+    <dd class="col-sm-9">@Model.Nombre</dd>
+
+    <dt class="col-sm-3">@Html.DisplayNameFor(m => m.Descripcion)</dt>
+    <dd class="col-sm-9">@(string.IsNullOrEmpty(Model.Descripcion) ? "-" : Model.Descripcion)</dd>
+
+    <dt class="col-sm-3">@Html.DisplayNameFor(m => m.CantidadGastos)</dt>
+    <dd class="col-sm-9">@Model.CantidadGastos</dd>
+
+    <dt class="col-sm-3">@Html.DisplayNameFor(m => m.TotalGastado)</dt>
+    <dd class="col-sm-9">@Formato.Pesos(Model.TotalGastado)</dd>
+</dl>
+
+<a asp-controller="Gastos" asp-action="Index" asp-route-categoriaId="@Model.Id" class="btn btn-success">Ver gastos de esta categoría</a>
+<a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Editar</a>
+<a asp-action="Index" class="btn btn-secondary">Volver</a>

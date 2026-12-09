@@ -1,0 +1,64 @@
+@model List<GastoDto>
+@{
+    ViewData["Title"] = "Gastos";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1>Gastos</h1>
+    <a asp-action="Create" class="btn btn-success">+ Registrar gasto</a>
+</div>
+
+@* Filtro por categoría: envía ?categoriaId=X a la acción Index (método GET) *@
+<form asp-action="Index" method="get" class="row g-2 mb-3">
+    <div class="col-auto">
+        <select name="categoriaId" class="form-select" asp-items="ViewBag.Categorias">
+            <option value="">-- Todas las categorías --</option>
+        </select>
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-outline-success">Filtrar</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Limpiar</a>
+    </div>
+</form>
+
+@if (!Model.Any())
+{
+    <p class="text-muted">No hay gastos para mostrar.</p>
+}
+else
+{
+    <table class="table table-striped table-hover align-middle">
+        <thead class="table-dark">
+            <tr>
+                <th>Fecha</th>
+                <th>Descripción</th>
+                <th>Categoría</th>
+                <th class="text-end">Monto</th>
+                <th class="text-end">Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var gasto in Model)
+            {
+                <tr>
+                    <td>@Formato.Fecha(gasto.Fecha)</td>
+                    <td>@gasto.Descripcion</td>
+                    <td><span class="badge text-bg-success">@gasto.CategoriaNombre</span></td>
+                    <td class="text-end">@Formato.Pesos(gasto.Monto)</td>
+                    <td class="text-end">
+                        <a asp-action="Details" asp-route-id="@gasto.Id" class="btn btn-sm btn-outline-info">Detalle</a>
+                        <a asp-action="Edit" asp-route-id="@gasto.Id" class="btn btn-sm btn-outline-primary">Editar</a>
+                        <a asp-action="Delete" asp-route-id="@gasto.Id" class="btn btn-sm btn-outline-danger">Eliminar</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+        <tfoot>
+            <tr class="fw-bold">
+                <td colspan="3">TOTAL</td>
+                <td class="text-end">@Formato.Pesos((decimal)ViewBag.Total)</td>
+                <td></td>
+            </tr>
+        </tfoot>
+    </table>
+}

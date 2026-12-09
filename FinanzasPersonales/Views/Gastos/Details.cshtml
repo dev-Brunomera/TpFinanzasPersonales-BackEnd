@@ -1,0 +1,26 @@
+@model GastoDto
+@{
+    ViewData["Title"] = "Detalle del gasto";
+}
+
+<h1>Detalle del gasto</h1>
+<hr />
+
+<dl class="row">
+    <dt class="col-sm-3">@Html.DisplayNameFor(m => m.Descripcion)</dt>
+    <dd class="col-sm-9">@Model.Descripcion</dd>
+
+    <dt class="col-sm-3">@Html.DisplayNameFor(m => m.Monto)</dt>
+    <dd class="col-sm-9">@Formato.Pesos(Model.Monto)</dd>
+
+    <dt class="col-sm-3">@Html.DisplayNameFor(m => m.Fecha)</dt>
+    <dd class="col-sm-9">@Formato.Fecha(Model.Fecha)</dd>
+
+    <dt class="col-sm-3">@Html.DisplayNameFor(m => m.CategoriaNombre)</dt>
+    <dd class="col-sm-9">
+        <a asp-controller="Categorias" asp-action="Details" asp-route-id="@Model.CategoriaId">@Model.CategoriaNombre</a>
+    </dd>
+</dl>
+
+<a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Editar</a>
+<a asp-action="Index" class="btn btn-secondary">Volver</a>

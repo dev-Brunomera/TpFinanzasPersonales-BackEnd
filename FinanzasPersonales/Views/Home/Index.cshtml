@@ -1,0 +1,85 @@
+@model ResumenDto
+@{
+    ViewData["Title"] = "Inicio";
+}
+
+<h1 class="mb-4">Resumen de mis gastos</h1>
+
+@* Tarjetas con los totales *@
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card text-bg-success h-100">
+            <div class="card-body">
+                <h6 class="card-title">Total gastado</h6>
+                <p class="fs-3 fw-bold mb-0">@Formato.Pesos(Model.TotalGastado)</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-bg-primary h-100">
+            <div class="card-body">
+                <h6 class="card-title">Gastado este mes</h6>
+                <p class="fs-3 fw-bold mb-0">@Formato.Pesos(Model.TotalMesActual)</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-bg-secondary h-100">
+            <div class="card-body">
+                <h6 class="card-title">Cantidad de gastos</h6>
+                <p class="fs-3 fw-bold mb-0">@Model.CantidadGastos</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    @* Totales por categoría con barra de porcentaje *@
+    <div class="col-lg-6">
+        <h4>Gastos por categoría</h4>
+        @if (!Model.TotalesPorCategoria.Any())
+        {
+            <p class="text-muted">Todavía no hay gastos cargados.</p>
+        }
+        @foreach (var item in Model.TotalesPorCategoria)
+        {
+            <div class="mb-3">
+                <div class="d-flex justify-content-between">
+                    <span>@item.Categoria</span>
+                    <span>@Formato.Pesos(item.Total) (@item.Porcentaje%)</span>
+                </div>
+                <div class="progress" role="progressbar" aria-label="@item.Categoria">
+                    <div class="progress-bar bg-success" style="width: @item.Porcentaje.ToString(System.Globalization.CultureInfo.InvariantCulture)%"></div>
+                </div>
+            </div>
+        }
+    </div>
+
+    @* Últimos gastos *@
+    <div class="col-lg-6">
+        <h4>Últimos gastos</h4>
+        <table class="table table-sm table-striped">
+            <thead>
+                <tr>
+                    <th>Fecha</th>
+                    <th>Descripción</th>
+                    <th>Categoría</th>
+                    <th class="text-end">Monto</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var gasto in Model.UltimosGastos)
+                {
+                    <tr>
+                        <td>@Formato.Fecha(gasto.Fecha)</td>
+                        <td>@gasto.Descripcion</td>
+                        <td>@gasto.CategoriaNombre</td>
+                        <td class="text-end">@Formato.Pesos(gasto.Monto)</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+        <a asp-controller="Gastos" asp-action="Create" class="btn btn-success">+ Registrar gasto</a>
+        <a asp-controller="Gastos" asp-action="Index" class="btn btn-outline-secondary">Ver todos</a>
+    </div>
+</div>

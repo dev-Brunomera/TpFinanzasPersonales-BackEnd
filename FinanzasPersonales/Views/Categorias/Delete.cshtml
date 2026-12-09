@@ -1,0 +1,36 @@
+@model CategoriaDto
+@{
+    ViewData["Title"] = "Eliminar categoría";
+}
+
+<h1>Eliminar categoría</h1>
+<hr />
+
+@if (Model.CantidadGastos > 0)
+{
+    <div class="alert alert-warning">
+        Esta categoría tiene <strong>@Model.CantidadGastos</strong> gasto(s) asociados, por eso <strong>no se puede eliminar</strong>.
+        Primero eliminá esos gastos o cambiales la categoría.
+    </div>
+}
+else
+{
+    <h4 class="text-danger">¿Seguro que querés eliminar esta categoría?</h4>
+}
+
+<dl class="row">
+    <dt class="col-sm-3">Nombre</dt>
+    <dd class="col-sm-9">@Model.Nombre</dd>
+
+    <dt class="col-sm-3">Descripción</dt>
+    <dd class="col-sm-9">@(string.IsNullOrEmpty(Model.Descripcion) ? "-" : Model.Descripcion)</dd>
+</dl>
+
+<form asp-action="Delete" method="post">
+    <input type="hidden" asp-for="Id" />
+    @if (Model.CantidadGastos == 0)
+    {
+        <button type="submit" class="btn btn-danger">Sí, eliminar</button>
+    }
+    <a asp-action="Index" class="btn btn-secondary">Volver</a>
+</form>

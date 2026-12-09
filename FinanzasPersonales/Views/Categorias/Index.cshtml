@@ -1,0 +1,46 @@
+@model List<CategoriaDto>
+@{
+    ViewData["Title"] = "Categorías";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1>Categorías</h1>
+    <a asp-action="Create" class="btn btn-success">+ Nueva categoría</a>
+</div>
+
+@if (!Model.Any())
+{
+    <p class="text-muted">No hay categorías cargadas.</p>
+}
+else
+{
+    <table class="table table-striped table-hover align-middle">
+        <thead class="table-dark">
+            <tr>
+                <th>Nombre</th>
+                <th>Descripción</th>
+                <th class="text-center">Cant. gastos</th>
+                <th class="text-end">Total gastado</th>
+                <th class="text-end">Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var categoria in Model)
+            {
+                <tr>
+                    <td class="fw-bold">@categoria.Nombre</td>
+                    <td>@categoria.Descripcion</td>
+                    <td class="text-center">@categoria.CantidadGastos</td>
+                    <td class="text-end">@Formato.Pesos(categoria.TotalGastado)</td>
+                    <td class="text-end">
+                        @* Link a los gastos de esta categoría (usa el filtro de GastosController) *@
+                        <a asp-controller="Gastos" asp-action="Index" asp-route-categoriaId="@categoria.Id" class="btn btn-sm btn-outline-success">Ver gastos</a>
+                        <a asp-action="Details" asp-route-id="@categoria.Id" class="btn btn-sm btn-outline-info">Detalle</a>
+                        <a asp-action="Edit" asp-route-id="@categoria.Id" class="btn btn-sm btn-outline-primary">Editar</a>
+                        <a asp-action="Delete" asp-route-id="@categoria.Id" class="btn btn-sm btn-outline-danger">Eliminar</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
