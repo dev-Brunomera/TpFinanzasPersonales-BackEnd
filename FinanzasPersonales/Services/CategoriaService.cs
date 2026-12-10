@@ -5,14 +5,13 @@ using FinanzasPersonales.Repositories;
 
 namespace FinanzasPersonales.Services
 {
-    // SERVICE: acá va la LÓGICA DE NEGOCIO (las reglas del sistema).
-    // Usa el repositorio para leer/guardar, y el mapper para convertir entre Entidad y DTO.
+    
     public class CategoriaService : ICategoriaService
     {
         private readonly ICategoriaRepository _categoriaRepository;
-        private readonly IMapper _mapper; // AutoMapper: convierte Entidad <-> DTO
+        private readonly IMapper _mapper; //autoMapper
 
-        // Recibimos la INTERFAZ, no la clase concreta (principio D de SOLID)
+        
         public CategoriaService(ICategoriaRepository categoriaRepository, IMapper mapper)
         {
             _categoriaRepository = categoriaRepository;
@@ -23,7 +22,7 @@ namespace FinanzasPersonales.Services
         {
             var categorias = await _categoriaRepository.ObtenerTodasAsync();
 
-            // AutoMapper convierte la lista completa de entidades a DTOs
+           
             return _mapper.Map<List<CategoriaDto>>(categorias);
         }
 
@@ -41,7 +40,7 @@ namespace FinanzasPersonales.Services
 
         public async Task<Resultado> CrearAsync(CategoriaDto dto)
         {
-            // Regla de negocio: no se pueden repetir nombres
+            
             if (await _categoriaRepository.ExisteNombreAsync(dto.Nombre.Trim()))
             {
                 return Resultado.Error("Ya existe una categoría con ese nombre.");
@@ -67,7 +66,7 @@ namespace FinanzasPersonales.Services
                 return Resultado.Error("Ya existe otra categoría con ese nombre.");
             }
 
-            _mapper.Map(dto, categoria); // copia los datos del DTO sobre la entidad que ya existe
+            _mapper.Map(dto, categoria); 
             await _categoriaRepository.ActualizarAsync(categoria);
 
             return Resultado.Ok("Categoría modificada correctamente.");
@@ -82,7 +81,7 @@ namespace FinanzasPersonales.Services
                 return Resultado.Error("La categoría no existe.");
             }
 
-            // Regla de negocio: no se puede borrar una categoría que tiene gastos
+            
             if (categoria.Gastos.Any())
             {
                 return Resultado.Error("No se puede eliminar la categoría porque tiene gastos asociados. Primero eliminá o mové esos gastos.");

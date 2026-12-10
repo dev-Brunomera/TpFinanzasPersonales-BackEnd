@@ -2,7 +2,7 @@ using FinanzasPersonales.Models;
 
 namespace FinanzasPersonales.Repositories
 {
-    // INTERFAZ del repositorio de gastos
+   
     public interface IGastoRepository
     {
         Task<List<Gasto>> ObtenerTodosAsync(int? categoriaId = null);

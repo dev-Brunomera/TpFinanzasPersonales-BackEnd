@@ -4,13 +4,12 @@ using Microsoft.EntityFrameworkCore;
 
 namespace FinanzasPersonales.Repositories
 {
-    // REPOSITORIO: es la ÚNICA clase que habla con la base de datos para las categorías.
-    // Usa el AppDbContext de Entity Framework Core.
+
     public class CategoriaRepository : ICategoriaRepository
     {
         private readonly AppDbContext _context;
 
-        // Inyección de dependencias: ASP.NET nos "pasa" el contexto automáticamente
+        
         public CategoriaRepository(AppDbContext context)
         {
             _context = context;
@@ -19,7 +18,7 @@ namespace FinanzasPersonales.Repositories
         public async Task<List<Categoria>> ObtenerTodasAsync()
         {
             return await _context.Categorias
-                .Include(c => c.Gastos)          // trae también los gastos (para contar y sumar)
+                .Include(c => c.Gastos)          
                 .OrderBy(c => c.Nombre)
                 .ToListAsync();
         }
@@ -31,7 +30,7 @@ namespace FinanzasPersonales.Repositories
                 .FirstOrDefaultAsync(c => c.Id == id);
         }
 
-        // Sirve para no repetir nombres. "idExcluido" se usa al editar (para no compararse consigo misma)
+        
         public async Task<bool> ExisteNombreAsync(string nombre, int idExcluido = 0)
         {
             return await _context.Categorias

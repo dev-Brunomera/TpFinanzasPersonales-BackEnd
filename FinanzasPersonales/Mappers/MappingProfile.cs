@@ -4,17 +4,12 @@ using FinanzasPersonales.Models;
 
 namespace FinanzasPersonales.Mappers
 {
-    // PERFIL DE AUTOMAPPER: acá le decimos qué clases puede convertir entre sí.
-    // Las propiedades que se llaman IGUAL se copian solas.
-    // Con ForMember configuramos sólo las que necesitan algo especial.
+    
     public class MappingProfile : Profile
     {
         public MappingProfile()
         {
-            // ===== GASTO =====
-
-            // Entidad -> DTO (para mostrar en la vista)
-            // El nombre de la categoría está en otro objeto, por eso indicamos de dónde sacarlo
+            
             CreateMap<Gasto, GastoDto>()
                 .ForMember(dto => dto.CategoriaNombre, opt => opt.MapFrom(gasto => gasto.Categoria!.Nombre));
 
@@ -25,9 +20,7 @@ namespace FinanzasPersonales.Mappers
                 .ForMember(gasto => gasto.Descripcion, opt => opt.MapFrom(dto => dto.Descripcion.Trim()))
                 .ForMember(gasto => gasto.Fecha, opt => opt.MapFrom(dto => dto.Fecha.Date)); // sin la hora
 
-            // ===== CATEGORIA =====
-
-            // Entidad -> DTO (calculamos la cantidad de gastos y el total)
+            
             CreateMap<Categoria, CategoriaDto>()
                 .ForMember(dto => dto.CantidadGastos, opt => opt.MapFrom(categoria => categoria.Gastos.Count))
                 .ForMember(dto => dto.TotalGastado, opt => opt.MapFrom(categoria => categoria.Gastos.Sum(g => g.Monto)));

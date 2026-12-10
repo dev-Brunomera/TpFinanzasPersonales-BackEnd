@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace FinanzasPersonales.DTOs
 {
-    // DTO de Gasto: lo usan las vistas (listado, formulario de alta/edición, detalle).
+    
     public class GastoDto
     {
         public int Id { get; set; }
@@ -24,7 +24,7 @@ namespace FinanzasPersonales.DTOs
         [Display(Name = "Categoría")]
         public int CategoriaId { get; set; }
 
-        // Sólo para mostrar el nombre de la categoría en las vistas
+        
         [Display(Name = "Categoría")]
         public string? CategoriaNombre { get; set; }
     }

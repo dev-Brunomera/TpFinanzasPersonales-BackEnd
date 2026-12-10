@@ -2,7 +2,7 @@ using FinanzasPersonales.DTOs;
 
 namespace FinanzasPersonales.Services
 {
-    // INTERFAZ del servicio de gastos
+    
     public interface IGastoService
     {
         Task<List<GastoDto>> ObtenerTodosAsync(int? categoriaId = null);

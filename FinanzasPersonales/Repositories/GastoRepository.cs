@@ -4,7 +4,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace FinanzasPersonales.Repositories
 {
-    // REPOSITORIO de gastos: acceso a datos de la tabla Gastos
+    
     public class GastoRepository : IGastoRepository
     {
         private readonly AppDbContext _context;
@@ -18,7 +18,7 @@ namespace FinanzasPersonales.Repositories
         public async Task<List<Gasto>> ObtenerTodosAsync(int? categoriaId = null)
         {
             var consulta = _context.Gastos
-                .Include(g => g.Categoria)   // JOIN con Categorias para tener el nombre
+                .Include(g => g.Categoria)   
                 .AsQueryable();
 
             if (categoriaId.HasValue)
@@ -27,7 +27,7 @@ namespace FinanzasPersonales.Repositories
             }
 
             return await consulta
-                .OrderByDescending(g => g.Fecha)   // los más nuevos primero
+                .OrderByDescending(g => g.Fecha)   
                 .ThenByDescending(g => g.Id)
                 .ToListAsync();
         }

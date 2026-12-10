@@ -2,9 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace FinanzasPersonales.DTOs
 {
-    // DTO (Data Transfer Object): es la clase que viaja entre el Controller y la Vista.
-    // Así NO exponemos la entidad de la base de datos directamente.
-    // Además, acá ponemos las validaciones del formulario (Data Annotations).
+ 
     public class CategoriaDto
     {
         public int Id { get; set; }

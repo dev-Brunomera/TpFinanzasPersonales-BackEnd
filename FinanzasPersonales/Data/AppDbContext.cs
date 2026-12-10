@@ -3,24 +3,23 @@ using Microsoft.EntityFrameworkCore;
 
 namespace FinanzasPersonales.Data
 {
-    // El DbContext es el "puente" entre nuestras clases de C# y la base de datos.
-    // Entity Framework Core lo usa para generar las tablas y hacer las consultas.
+
     public class AppDbContext : DbContext
     {
         public AppDbContext(DbContextOptions<AppDbContext> options) : base(options)
         {
         }
 
-        // Cada DbSet se convierte en una tabla
+       
         public DbSet<Categoria> Categorias { get; set; }
         public DbSet<Gasto> Gastos { get; set; }
 
-        // Acá configuramos las tablas con "Fluent API"
+        
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
 
-            // ----- Configuración de Categoria -----
+            
             modelBuilder.Entity<Categoria>(entidad =>
             {
                 entidad.Property(c => c.Nombre).IsRequired().HasMaxLength(50);
@@ -28,20 +27,20 @@ namespace FinanzasPersonales.Data
                 entidad.HasIndex(c => c.Nombre).IsUnique(); // No puede haber dos categorías con el mismo nombre
             });
 
-            // ----- Configuración de Gasto -----
+            
             modelBuilder.Entity<Gasto>(entidad =>
             {
                 entidad.Property(g => g.Descripcion).IsRequired().HasMaxLength(100);
-                entidad.Property(g => g.Monto).HasPrecision(18, 2); // 18 dígitos, 2 decimales
+                entidad.Property(g => g.Monto).HasPrecision(18, 2); 
 
-                // RELACIÓN 1 a N: una Categoria tiene muchos Gastos
+                
                 entidad.HasOne(g => g.Categoria)
                        .WithMany(c => c.Gastos)
                        .HasForeignKey(g => g.CategoriaId)
                        .OnDelete(DeleteBehavior.Restrict); // No deja borrar una categoría que tenga gastos
             });
 
-            // ----- Datos iniciales (Seed) -----
+            // Datos iniciales 
             // Se insertan automáticamente al crear la base de datos
             modelBuilder.Entity<Categoria>().HasData(
                 new Categoria { Id = 1, Nombre = "Comida", Descripcion = "Supermercado, delivery, restaurantes" },

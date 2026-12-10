@@ -4,8 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace FinanzasPersonales.Controllers
 {
-    // CONTROLLER: recibe las peticiones del navegador, llama al Service y devuelve una Vista.
-    // No tiene lógica de negocio ni accede a la base de datos (eso es trabajo del Service y del Repository).
+    
     public class CategoriasController : Controller
     {
         private readonly ICategoriaService _categoriaService;
@@ -15,14 +14,14 @@ namespace FinanzasPersonales.Controllers
             _categoriaService = categoriaService;
         }
 
-        // GET: /Categorias  -> LISTAR (la "R" de CRUD: Read)
+        // GET: /Categorias
         public async Task<IActionResult> Index()
         {
             var categorias = await _categoriaService.ObtenerTodasAsync();
             return View(categorias);
         }
 
-        // GET: /Categorias/Details/5  -> VER DETALLE
+        // GET: /Categorias/Details/5  
         public async Task<IActionResult> Details(int id)
         {
             var categoria = await _categoriaService.ObtenerPorIdAsync(id);
@@ -39,18 +38,18 @@ namespace FinanzasPersonales.Controllers
             return View(new CategoriaDto());
         }
 
-        // POST: /Categorias/Create  -> CREAR (la "C" de CRUD)
+        // POST: /Categorias/Create  
         [HttpPost]
-        [ValidateAntiForgeryToken] // protege contra ataques CSRF
+        [ValidateAntiForgeryToken] 
         public async Task<IActionResult> Create(CategoriaDto dto)
         {
-            // 1) Validaciones de los Data Annotations del DTO
+            
             if (!ModelState.IsValid)
             {
                 return View(dto);
             }
 
-            // 2) Reglas de negocio (en el Service)
+            // SERVICE
             var resultado = await _categoriaService.CrearAsync(dto);
             if (!resultado.Exito)
             {
@@ -58,11 +57,11 @@ namespace FinanzasPersonales.Controllers
                 return View(dto);
             }
 
-            TempData["Exito"] = resultado.Mensaje; // mensaje que se muestra una sola vez
+            TempData["Exito"] = resultado.Mensaje; 
             return RedirectToAction(nameof(Index));
         }
 
-        // GET: /Categorias/Edit/5  -> muestra el formulario con los datos cargados
+        // GET: /Categorias/Edit/5   muestra el formulario con los datos cargados
         public async Task<IActionResult> Edit(int id)
         {
             var categoria = await _categoriaService.ObtenerPorIdAsync(id);
@@ -73,7 +72,7 @@ namespace FinanzasPersonales.Controllers
             return View(categoria);
         }
 
-        // POST: /Categorias/Edit/5  -> EDITAR (la "U" de CRUD: Update)
+        // POST: /Categorias/Edit/5  
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(int id, CategoriaDto dto)
@@ -99,7 +98,7 @@ namespace FinanzasPersonales.Controllers
             return RedirectToAction(nameof(Index));
         }
 
-        // GET: /Categorias/Delete/5  -> pantalla de confirmación
+        // GET: /Categorias/Delete/5 
         public async Task<IActionResult> Delete(int id)
         {
             var categoria = await _categoriaService.ObtenerPorIdAsync(id);
@@ -110,7 +109,7 @@ namespace FinanzasPersonales.Controllers
             return View(categoria);
         }
 
-        // POST: /Categorias/Delete/5  -> ELIMINAR (la "D" de CRUD)
+        // POST: /Categorias/Delete/5
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)

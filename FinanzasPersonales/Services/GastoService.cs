@@ -5,12 +5,12 @@ using FinanzasPersonales.Repositories;
 
 namespace FinanzasPersonales.Services
 {
-    // SERVICE de gastos: lógica de negocio de los gastos
+   
     public class GastoService : IGastoService
     {
         private readonly IGastoRepository _gastoRepository;
         private readonly ICategoriaRepository _categoriaRepository;
-        private readonly IMapper _mapper; // AutoMapper: convierte Entidad <-> DTO
+        private readonly IMapper _mapper; 
 
         public GastoService(IGastoRepository gastoRepository, ICategoriaRepository categoriaRepository, IMapper mapper)
         {
@@ -66,7 +66,7 @@ namespace FinanzasPersonales.Services
                 return validacion;
             }
 
-            _mapper.Map(dto, gasto); // copia los datos del DTO sobre la entidad que ya existe
+            _mapper.Map(dto, gasto); 
             await _gastoRepository.ActualizarAsync(gasto);
 
             return Resultado.Ok("Gasto modificado correctamente.");
@@ -86,7 +86,7 @@ namespace FinanzasPersonales.Services
             return Resultado.Ok("Gasto eliminado correctamente.");
         }
 
-        // Arma los datos de la pantalla de inicio usando LINQ
+    
         public async Task<ResumenDto> ObtenerResumenAsync()
         {
             var gastos = await _gastoRepository.ObtenerTodosAsync();
@@ -102,7 +102,7 @@ namespace FinanzasPersonales.Services
                     .Where(g => g.Fecha.Month == hoy.Month && g.Fecha.Year == hoy.Year)
                     .Sum(g => g.Monto),
 
-                // Agrupamos los gastos por categoría y sumamos el monto de cada grupo
+                
                 TotalesPorCategoria = gastos
                     .GroupBy(g => g.Categoria!.Nombre)
                     .Select(grupo => new TotalPorCategoriaDto
@@ -114,14 +114,14 @@ namespace FinanzasPersonales.Services
                     .OrderByDescending(t => t.Total)
                     .ToList(),
 
-                // Los 5 gastos más recientes (ya vienen ordenados por fecha desde el repositorio)
+                
                 UltimosGastos = _mapper.Map<List<GastoDto>>(gastos.Take(5))
             };
 
             return resumen;
         }
 
-        // Reglas de negocio comunes para crear y editar (método privado para no repetir código)
+        
         private async Task<Resultado> ValidarAsync(GastoDto dto)
         {
             if (!await _categoriaRepository.ExisteAsync(dto.CategoriaId))

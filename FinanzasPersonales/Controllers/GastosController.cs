@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace FinanzasPersonales.Controllers
 {
-    // CONTROLLER de Gastos: CRUD completo de gastos
+   
     public class GastosController : Controller
     {
         private readonly IGastoService _gastoService;
@@ -142,7 +142,7 @@ namespace FinanzasPersonales.Controllers
             return RedirectToAction(nameof(Index));
         }
 
-        // Método auxiliar: carga la lista de categorías para el <select> (combo desplegable)
+        
         private async Task CargarCategoriasAsync(int? categoriaSeleccionada = null)
         {
             var categorias = await _categoriaService.ObtenerTodasAsync();
