@@ -109,8 +109,7 @@ FinanzasPersonales/
 │
 ├── Models/                  ← ENTIDADES (las tablas de la base)
 │   ├── Gasto.cs
-│   ├── Categoria.cs
-│   └── ErrorViewModel.cs    (viene con la plantilla)
+│   └── Categoria.cs
 │
 ├── Data/
 │   └── AppDbContext.cs      ← Configuración de Entity Framework (tablas, relación, datos iniciales)

@@ -1,5 +1,3 @@
-using System.Diagnostics;
-using FinanzasPersonales.Models;
 using FinanzasPersonales.Services;
 using Microsoft.AspNetCore.Mvc;
 
@@ -19,12 +17,6 @@ namespace FinanzasPersonales.Controllers
         {
             var resumen = await _gastoService.ObtenerResumenAsync();
             return View(resumen);
-        }
-
-        [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
-        public IActionResult Error()
-        {
-            return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
         }
     }
 }

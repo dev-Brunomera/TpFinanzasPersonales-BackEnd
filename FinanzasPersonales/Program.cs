@@ -41,12 +41,6 @@ using (var scope = app.Services.CreateScope())
 }
 
 // ================== 3) PIPELINE (middlewares) ==================
-if (!app.Environment.IsDevelopment())
-{
-    app.UseExceptionHandler("/Home/Error");
-    app.UseHsts();
-}
-
 // Usamos cultura "en-US" para que los decimales se escriban con PUNTO (ej: 1500.50).
 // Así no hay problemas entre el navegador, la validación y el servidor.
 // Para MOSTRAR los montos en formato argentino cada vista usa la cultura "es-AR"
@@ -57,11 +51,6 @@ app.UseRequestLocalization(new RequestLocalizationOptions
     SupportedCultures = new List<CultureInfo> { cultura },
     SupportedUICultures = new List<CultureInfo> { cultura }
 });
-
-app.UseHttpsRedirection();
-app.UseRouting();
-
-app.UseAuthorization();
 
 app.MapStaticAssets();
 
