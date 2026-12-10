@@ -19,9 +19,9 @@ namespace FinanzasPersonales.Services
             _mapper = mapper;
         }
 
-        public async Task<List<GastoDto>> ObtenerTodosAsync(int? categoriaId = null)
+        public async Task<List<GastoDto>> ObtenerTodosAsync()
         {
-            var gastos = await _gastoRepository.ObtenerTodosAsync(categoriaId);
+            var gastos = await _gastoRepository.ObtenerTodosAsync();
             return _mapper.Map<List<GastoDto>>(gastos);
         }
 

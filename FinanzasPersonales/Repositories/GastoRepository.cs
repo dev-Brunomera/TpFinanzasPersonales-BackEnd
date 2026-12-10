@@ -14,20 +14,11 @@ namespace FinanzasPersonales.Repositories
             _context = context;
         }
 
-        // Si viene categoriaId, filtra por esa categoría. Si es null, trae todos.
-        public async Task<List<Gasto>> ObtenerTodosAsync(int? categoriaId = null)
+        public async Task<List<Gasto>> ObtenerTodosAsync()
         {
-            var consulta = _context.Gastos
-                .Include(g => g.Categoria)   
-                .AsQueryable();
-
-            if (categoriaId.HasValue)
-            {
-                consulta = consulta.Where(g => g.CategoriaId == categoriaId.Value);
-            }
-
-            return await consulta
-                .OrderByDescending(g => g.Fecha)   
+            return await _context.Gastos
+                .Include(g => g.Categoria)
+                .OrderByDescending(g => g.Fecha)
                 .ThenByDescending(g => g.Id)
                 .ToListAsync();
         }

@@ -34,8 +34,6 @@ else
                     <td class="text-center">@categoria.CantidadGastos</td>
                     <td class="text-end">@categoria.TotalGastado.ToString("C2", cultura)</td>
                     <td class="text-end">
-                        @* Link a los gastos de esta categoría (usa el filtro de GastosController) *@
-                        <a asp-controller="Gastos" asp-action="Index" asp-route-categoriaId="@categoria.Id" class="btn btn-sm btn-outline-success">Ver gastos</a>
                         <a asp-action="Details" asp-route-id="@categoria.Id" class="btn btn-sm btn-outline-info">Detalle</a>
                         <a asp-action="Edit" asp-route-id="@categoria.Id" class="btn btn-sm btn-outline-primary">Editar</a>
                         <a asp-action="Delete" asp-route-id="@categoria.Id" class="btn btn-sm btn-outline-danger">Eliminar</a>

@@ -21,6 +21,5 @@
     <dd class="col-sm-9">@Model.TotalGastado.ToString("C2", cultura)</dd>
 </dl>
 
-<a asp-controller="Gastos" asp-action="Index" asp-route-categoriaId="@Model.Id" class="btn btn-success">Ver gastos de esta categoría</a>
 <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Editar</a>
 <a asp-action="Index" class="btn btn-secondary">Volver</a>

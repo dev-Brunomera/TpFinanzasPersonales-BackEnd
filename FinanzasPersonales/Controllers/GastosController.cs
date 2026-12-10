@@ -17,14 +17,12 @@ namespace FinanzasPersonales.Controllers
             _categoriaService = categoriaService;
         }
 
-        // GET: /Gastos  o  /Gastos?categoriaId=2  (filtro opcional por categoría)
-        public async Task<IActionResult> Index(int? categoriaId)
+        // GET: /Gastos
+        public async Task<IActionResult> Index()
         {
-            var gastos = await _gastoService.ObtenerTodosAsync(categoriaId);
+            var gastos = await _gastoService.ObtenerTodosAsync();
 
-            // Datos extra para la vista: el combo de filtro y el total de lo que se está mostrando
-            await CargarCategoriasAsync(categoriaId);
-            ViewBag.CategoriaSeleccionada = categoriaId;
+            // Total de todos los gastos
             ViewBag.Total = gastos.Sum(g => g.Monto);
 
             return View(gastos);

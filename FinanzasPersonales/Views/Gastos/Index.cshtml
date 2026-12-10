@@ -9,19 +9,6 @@
     <a asp-action="Create" class="btn btn-success">+ Registrar gasto</a>
 </div>
 
-@* Filtro por categoría: envía ?categoriaId=X a la acción Index (método GET) *@
-<form asp-action="Index" method="get" class="row g-2 mb-3">
-    <div class="col-auto">
-        <select name="categoriaId" class="form-select" asp-items="ViewBag.Categorias">
-            <option value="">-- Todas las categorías --</option>
-        </select>
-    </div>
-    <div class="col-auto">
-        <button type="submit" class="btn btn-outline-success">Filtrar</button>
-        <a asp-action="Index" class="btn btn-outline-secondary">Limpiar</a>
-    </div>
-</form>
-
 @if (!Model.Any())
 {
     <p class="text-muted">No hay gastos para mostrar.</p>

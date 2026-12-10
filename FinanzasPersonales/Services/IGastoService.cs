@@ -5,7 +5,7 @@ namespace FinanzasPersonales.Services
     
     public interface IGastoService
     {
-        Task<List<GastoDto>> ObtenerTodosAsync(int? categoriaId = null);
+        Task<List<GastoDto>> ObtenerTodosAsync();
         Task<GastoDto?> ObtenerPorIdAsync(int id);
         Task<Resultado> CrearAsync(GastoDto dto);
         Task<Resultado> EditarAsync(GastoDto dto);

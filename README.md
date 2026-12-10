@@ -34,8 +34,8 @@ siguiendo **SOLID** y los patrones **Service, Repository, DTO y Mapper**.
 | Pantalla | Qué se puede hacer |
 |---|---|
 | **Inicio** | Resumen: total gastado, total del mes, cantidad de gastos, gastos por categoría (con porcentaje) y los últimos 5 gastos. |
-| **Gastos** | CRUD completo (crear, listar, ver detalle, editar, eliminar). Filtro por categoría y total de lo que se muestra. |
-| **Categorías** | CRUD completo. Muestra cuántos gastos tiene cada una y cuánto se gastó. Botón "Ver gastos" para ir a los gastos de esa categoría. |
+| **Gastos** | CRUD completo (crear, listar, ver detalle, editar, eliminar). Muestra el total de todos los gastos. |
+| **Categorías** | CRUD completo. Muestra cuántos gastos tiene cada una y cuánto se gastó. |
 
 Los dos conceptos del tema son:
 
@@ -272,18 +272,17 @@ Cada repositorio tiene **una interfaz** (`IGastoRepository`) y **una implementac
 
 - Es la **única capa que usa el `AppDbContext`**.
 - Métodos: `ObtenerTodosAsync`, `ObtenerPorIdAsync`, `AgregarAsync`, `ActualizarAsync`, `EliminarAsync` (+ algunos de ayuda como `ExisteNombreAsync`).
-- Usa **LINQ**: `Include` (hace el JOIN), `Where` (filtro), `OrderByDescending` (orden), `AnyAsync` (¿existe?).
+- Usa **LINQ**: `Include` (hace el JOIN), `OrderByDescending` (orden), `AnyAsync` (¿existe?).
 - `SaveChangesAsync()` es lo que realmente ejecuta el INSERT / UPDATE / DELETE.
 
-Ejemplo de filtro opcional por categoría:
+Ejemplo, traer todos los gastos con su categoría:
 
 ```csharp
-var consulta = _context.Gastos.Include(g => g.Categoria).AsQueryable();
-
-if (categoriaId.HasValue)
-    consulta = consulta.Where(g => g.CategoriaId == categoriaId.Value);
-
-return await consulta.OrderByDescending(g => g.Fecha).ToListAsync();
+return await _context.Gastos
+    .Include(g => g.Categoria)
+    .OrderByDescending(g => g.Fecha)
+    .ThenByDescending(g => g.Id)
+    .ToListAsync();
 ```
 
 ### 7.6 Services – `Services/`
@@ -361,7 +360,6 @@ También configura la cultura `en-US` para que los decimales usen **punto** (ver
 Dónde se **ve** la relación en la app:
 - Combo de categorías al crear/editar un gasto.
 - Columna "Categoría" en el listado de gastos (gracias al `Include`).
-- Filtro de gastos por categoría.
 - Cantidad y total de gastos por categoría.
 - Gráfico de porcentajes en el Inicio.
 
@@ -511,7 +509,6 @@ Una propuesta de orden (≈10 minutos):
    - Mostrar el **Inicio** (resumen).
    - **Crear** un gasto. Mostrar una **validación** (dejar vacío) y la **regla de fecha futura**.
    - **Editar** el gasto cambiándole la categoría.
-   - **Filtrar** por categoría.
    - Intentar **borrar una categoría con gastos** → mostrar que no deja.
    - Crear y borrar una categoría vacía.
    - Abrir la **base** en el Explorador de objetos de SQL Server y mostrar los datos.
