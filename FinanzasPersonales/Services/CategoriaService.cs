@@ -1,5 +1,6 @@
+using AutoMapper;
 using FinanzasPersonales.DTOs;
-using FinanzasPersonales.Mappers;
+using FinanzasPersonales.Models;
 using FinanzasPersonales.Repositories;
 
 namespace FinanzasPersonales.Services
@@ -9,19 +10,21 @@ namespace FinanzasPersonales.Services
     public class CategoriaService : ICategoriaService
     {
         private readonly ICategoriaRepository _categoriaRepository;
+        private readonly IMapper _mapper; // AutoMapper: convierte Entidad <-> DTO
 
         // Recibimos la INTERFAZ, no la clase concreta (principio D de SOLID)
-        public CategoriaService(ICategoriaRepository categoriaRepository)
+        public CategoriaService(ICategoriaRepository categoriaRepository, IMapper mapper)
         {
             _categoriaRepository = categoriaRepository;
+            _mapper = mapper;
         }
 
         public async Task<List<CategoriaDto>> ObtenerTodasAsync()
         {
             var categorias = await _categoriaRepository.ObtenerTodasAsync();
 
-            // Convertimos cada entidad a DTO con el mapper
-            return categorias.Select(c => CategoriaMapper.ADto(c)).ToList();
+            // AutoMapper convierte la lista completa de entidades a DTOs
+            return _mapper.Map<List<CategoriaDto>>(categorias);
         }
 
         public async Task<CategoriaDto?> ObtenerPorIdAsync(int id)
@@ -33,7 +36,7 @@ namespace FinanzasPersonales.Services
                 return null;
             }
 
-            return CategoriaMapper.ADto(categoria);
+            return _mapper.Map<CategoriaDto>(categoria);
         }
 
         public async Task<Resultado> CrearAsync(CategoriaDto dto)
@@ -44,7 +47,7 @@ namespace FinanzasPersonales.Services
                 return Resultado.Error("Ya existe una categoría con ese nombre.");
             }
 
-            var categoria = CategoriaMapper.AEntidad(dto);
+            var categoria = _mapper.Map<Categoria>(dto);
             await _categoriaRepository.AgregarAsync(categoria);
 
             return Resultado.Ok("Categoría creada correctamente.");
@@ -64,7 +67,7 @@ namespace FinanzasPersonales.Services
                 return Resultado.Error("Ya existe otra categoría con ese nombre.");
             }
 
-            CategoriaMapper.ActualizarEntidad(categoria, dto);
+            _mapper.Map(dto, categoria); // copia los datos del DTO sobre la entidad que ya existe
             await _categoriaRepository.ActualizarAsync(categoria);
 
             return Resultado.Ok("Categoría modificada correctamente.");

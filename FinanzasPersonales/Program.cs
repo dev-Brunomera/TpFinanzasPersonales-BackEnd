@@ -1,5 +1,6 @@
 using System.Globalization;
 using FinanzasPersonales.Data;
+using FinanzasPersonales.Mappers;
 using FinanzasPersonales.Repositories;
 using FinanzasPersonales.Services;
 using Microsoft.AspNetCore.Localization;
@@ -24,6 +25,9 @@ builder.Services.AddScoped<IGastoRepository, GastoRepository>();
 // Servicios (lógica de negocio)
 builder.Services.AddScoped<ICategoriaService, CategoriaService>();
 builder.Services.AddScoped<IGastoService, GastoService>();
+
+// AutoMapper: registramos el perfil con las conversiones Entidad <-> DTO
+builder.Services.AddAutoMapper(config => config.AddProfile<MappingProfile>());
 
 var app = builder.Build();
 

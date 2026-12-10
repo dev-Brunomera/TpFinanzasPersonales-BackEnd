@@ -60,7 +60,7 @@ Al iniciar por primera vez, la base se crea sola con 4 categorías y 4 gastos de
 | Patrón Services | Carpeta `Services/` (`GastoService`, `CategoriaService`). |
 | Patrón Repositorio | Carpeta `Repositories/` (`GastoRepository`, `CategoriaRepository`). |
 | DTO | Carpeta `DTOs/` (`GastoDto`, `CategoriaDto`, `ResumenDto`). |
-| Mapper | Carpeta `Mappers/` (`GastoMapper`, `CategoriaMapper`). |
+| Mapper | Carpeta `Mappers/` (`MappingProfile`), con la librería **AutoMapper**. |
 
 ---
 
@@ -69,6 +69,7 @@ Al iniciar por primera vez, la base se crea sola con 4 categorías y 4 gastos de
 - **C#** y **.NET 10**
 - **ASP.NET Core MVC** (controladores + vistas Razor `.cshtml`)
 - **Entity Framework Core 10** (ORM) con el proveedor **SQL Server**
+- **AutoMapper 16** (convierte entre entidades y DTOs)
 - **SQL Server Express LocalDB** (viene con Visual Studio)
 - **Bootstrap 5** (estilos, ya viene en la plantilla)
 - **jQuery Validation** (validación en el navegador, ya viene en la plantilla)
@@ -122,8 +123,7 @@ FinanzasPersonales/
 │   └── ResumenDto.cs
 │
 ├── Mappers/                 ← Convierten Entidad ⇄ DTO
-│   ├── GastoMapper.cs
-│   └── CategoriaMapper.cs
+│   └── MappingProfile.cs    (configuración de AutoMapper)
 │
 ├── Repositories/            ← ACCESO A DATOS (único lugar que usa el DbContext)
 │   ├── IGastoRepository.cs      (interfaz)
@@ -241,17 +241,35 @@ Ventajas que podés nombrar:
 3. **Datos extra para mostrar**: `GastoDto` tiene `CategoriaNombre` y `CategoriaDto` tiene `CantidadGastos` y `TotalGastado`, que no son columnas de la tabla.
 4. Si cambia la base, la vista no se rompe (y viceversa).
 
-### 7.4 Mappers – `Mappers/GastoMapper.cs`, `Mappers/CategoriaMapper.cs`
+### 7.4 Mapper – `Mappers/MappingProfile.cs` (con AutoMapper)
 
-Clases **estáticas** con métodos para convertir:
+Usamos **AutoMapper**, una librería que convierte un objeto en otro. Las propiedades que **se llaman igual** las copia sola; en el perfil sólo configuramos los casos especiales:
 
-| Método | Convierte | Se usa en |
+```csharp
+CreateMap<Gasto, GastoDto>()
+    .ForMember(dto => dto.CategoriaNombre, opt => opt.MapFrom(gasto => gasto.Categoria!.Nombre));
+```
+
+- `CreateMap<Origen, Destino>()` → "se puede convertir de Origen a Destino".
+- `ForMember(...MapFrom...)` → de dónde sacar un dato que no se llama igual o hay que calcular.
+- `Ignore()` → no copiar esa propiedad (por ejemplo el `Id`, que lo maneja la base).
+
+En los Services se usa así:
+
+| Código | Convierte | Se usa en |
 |---|---|---|
-| `ADto(entidad)` | Entidad → DTO | Listar, detalle, editar (GET) |
-| `AEntidad(dto)` | DTO → Entidad nueva | Crear |
-| `ActualizarEntidad(entidad, dto)` | Copia los datos del DTO a una entidad existente | Editar (POST) |
+| `_mapper.Map<GastoDto>(gasto)` | Entidad → DTO | Detalle, editar (GET) |
+| `_mapper.Map<List<GastoDto>>(gastos)` | Lista de entidades → lista de DTOs | Listar |
+| `_mapper.Map<Gasto>(dto)` | DTO → Entidad nueva | Crear |
+| `_mapper.Map(dto, gasto)` | Copia el DTO sobre una entidad existente | Editar (POST) |
 
-> Se hizo **a mano** (sin AutoMapper) para que se entienda qué pasa. Si el profe pregunta: *"existe la librería AutoMapper que lo hace automático, pero preferimos hacerlo manual para tener control y que sea más claro"*.
+Se registra en `Program.cs` y los Services lo reciben por inyección de dependencias como `IMapper`:
+
+```csharp
+builder.Services.AddAutoMapper(config => config.AddProfile<MappingProfile>());
+```
+
+> Al ejecutar, la consola muestra un aviso de **licencia de AutoMapper**. No es un error: el propio aviso aclara que en desarrollo y pruebas se puede usar sin licencia.
 
 ### 7.5 Repositories – `Repositories/`
 
@@ -412,7 +430,7 @@ ASP.NET ve que el controller necesita un `IGastoService`, crea un `GastoService`
 4. El controller revisa `ModelState.IsValid` (las Data Annotations del DTO, ahora del lado del servidor).
 5. Llama a `_gastoService.CrearAsync(dto)`.
 6. El **Service** valida las reglas de negocio: que la categoría exista, que el monto sea > 0 y que **la fecha no sea futura**.
-7. Convierte el DTO a entidad con `GastoMapper.AEntidad(dto)`.
+7. Convierte el DTO a entidad con AutoMapper: `_mapper.Map<Gasto>(dto)`.
 8. Llama a `_gastoRepository.AgregarAsync(gasto)`.
 9. El **Repository** hace `_context.Gastos.Add(gasto)` y `SaveChangesAsync()` → EF Core ejecuta el `INSERT INTO Gastos ...`.
 10. El Service devuelve `Resultado.Ok("Gasto registrado correctamente.")`.
@@ -525,7 +543,7 @@ Una propuesta de orden (≈10 minutos):
    - Crear y borrar una categoría vacía.
    - Abrir la **base** en el Explorador de objetos de SQL Server y mostrar los datos.
 3. **Arquitectura (2 min):** mostrar el diagrama de la [sección 6](#6-arquitectura-cómo-viaja-una-petición) y la estructura de carpetas.
-4. **Recorrer el código de "crear gasto" (3 min):** seguir el flujo de la [sección 12](#12-ejemplo-completo-qué-pasa-cuando-creo-un-gasto) abriendo cada archivo: `GastosController` → `GastoService` → `GastoMapper` → `GastoRepository` → `AppDbContext`.
+4. **Recorrer el código de "crear gasto" (3 min):** seguir el flujo de la [sección 12](#12-ejemplo-completo-qué-pasa-cuando-creo-un-gasto) abriendo cada archivo: `GastosController` → `GastoService` → `MappingProfile` → `GastoRepository` → `AppDbContext`.
 5. **SOLID y patrones (1 min):** la tabla de la [sección 9](#9-solid-aplicado-en-el-proyecto).
 6. **Extra (30 s):** mostrar `/api/gastos` en el navegador.
 
@@ -569,8 +587,11 @@ Patrón Post-Redirect-Get: si el usuario recarga la página no se vuelve a envia
 **¿Por qué `async`/`await`?**
 Para no bloquear el hilo del servidor mientras espera a la base; así la app puede atender más usuarios a la vez.
 
-**¿Por qué el Mapper es estático?**
-Porque no guarda estado: sólo recibe un objeto y devuelve otro. No necesita instanciarse.
+**¿Qué es AutoMapper y por qué lo usaste?**
+Es una librería que convierte entre entidades y DTOs. Copia sola las propiedades que se llaman igual, así no tengo que escribir cada asignación a mano. Las conversiones se configuran en `MappingProfile`.
+
+**¿Por qué ignorás el `Id` en el mapeo de DTO a entidad?**
+Porque el Id lo genera la base. Al editar, la entidad ya tiene el suyo y no hay que pisarlo.
 
 **¿Qué es `AddScoped`?**
 Una instancia por petición HTTP. Es lo recomendado para el DbContext.

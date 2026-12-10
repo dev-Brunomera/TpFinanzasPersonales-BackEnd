@@ -1,5 +1,6 @@
+using AutoMapper;
 using FinanzasPersonales.DTOs;
-using FinanzasPersonales.Mappers;
+using FinanzasPersonales.Models;
 using FinanzasPersonales.Repositories;
 
 namespace FinanzasPersonales.Services
@@ -9,17 +10,19 @@ namespace FinanzasPersonales.Services
     {
         private readonly IGastoRepository _gastoRepository;
         private readonly ICategoriaRepository _categoriaRepository;
+        private readonly IMapper _mapper; // AutoMapper: convierte Entidad <-> DTO
 
-        public GastoService(IGastoRepository gastoRepository, ICategoriaRepository categoriaRepository)
+        public GastoService(IGastoRepository gastoRepository, ICategoriaRepository categoriaRepository, IMapper mapper)
         {
             _gastoRepository = gastoRepository;
             _categoriaRepository = categoriaRepository;
+            _mapper = mapper;
         }
 
         public async Task<List<GastoDto>> ObtenerTodosAsync(int? categoriaId = null)
         {
             var gastos = await _gastoRepository.ObtenerTodosAsync(categoriaId);
-            return gastos.Select(g => GastoMapper.ADto(g)).ToList();
+            return _mapper.Map<List<GastoDto>>(gastos);
         }
 
         public async Task<GastoDto?> ObtenerPorIdAsync(int id)
@@ -31,7 +34,7 @@ namespace FinanzasPersonales.Services
                 return null;
             }
 
-            return GastoMapper.ADto(gasto);
+            return _mapper.Map<GastoDto>(gasto);
         }
 
         public async Task<Resultado> CrearAsync(GastoDto dto)
@@ -42,7 +45,7 @@ namespace FinanzasPersonales.Services
                 return validacion;
             }
 
-            var gasto = GastoMapper.AEntidad(dto);
+            var gasto = _mapper.Map<Gasto>(dto);
             await _gastoRepository.AgregarAsync(gasto);
 
             return Resultado.Ok("Gasto registrado correctamente.");
@@ -63,7 +66,7 @@ namespace FinanzasPersonales.Services
                 return validacion;
             }
 
-            GastoMapper.ActualizarEntidad(gasto, dto);
+            _mapper.Map(dto, gasto); // copia los datos del DTO sobre la entidad que ya existe
             await _gastoRepository.ActualizarAsync(gasto);
 
             return Resultado.Ok("Gasto modificado correctamente.");
@@ -112,7 +115,7 @@ namespace FinanzasPersonales.Services
                     .ToList(),
 
                 // Los 5 gastos más recientes (ya vienen ordenados por fecha desde el repositorio)
-                UltimosGastos = gastos.Take(5).Select(g => GastoMapper.ADto(g)).ToList()
+                UltimosGastos = _mapper.Map<List<GastoDto>>(gastos.Take(5))
             };
 
             return resumen;
