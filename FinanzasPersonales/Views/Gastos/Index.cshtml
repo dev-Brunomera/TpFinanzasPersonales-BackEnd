@@ -1,6 +1,7 @@
 @model List<GastoDto>
 @{
     ViewData["Title"] = "Gastos";
+    var cultura = new CultureInfo("es-AR"); // para mostrar los montos en pesos: $ 1.500,50
 }
 
 <div class="d-flex justify-content-between align-items-center mb-3">
@@ -41,10 +42,10 @@ else
             @foreach (var gasto in Model)
             {
                 <tr>
-                    <td>@Formato.Fecha(gasto.Fecha)</td>
+                    <td>@gasto.Fecha.ToString("dd/MM/yyyy")</td>
                     <td>@gasto.Descripcion</td>
                     <td><span class="badge text-bg-success">@gasto.CategoriaNombre</span></td>
-                    <td class="text-end">@Formato.Pesos(gasto.Monto)</td>
+                    <td class="text-end">@gasto.Monto.ToString("C2", cultura)</td>
                     <td class="text-end">
                         <a asp-action="Details" asp-route-id="@gasto.Id" class="btn btn-sm btn-outline-info">Detalle</a>
                         <a asp-action="Edit" asp-route-id="@gasto.Id" class="btn btn-sm btn-outline-primary">Editar</a>
@@ -56,7 +57,7 @@ else
         <tfoot>
             <tr class="fw-bold">
                 <td colspan="3">TOTAL</td>
-                <td class="text-end">@Formato.Pesos((decimal)ViewBag.Total)</td>
+                <td class="text-end">@(((decimal)ViewBag.Total).ToString("C2", cultura))</td>
                 <td></td>
             </tr>
         </tfoot>

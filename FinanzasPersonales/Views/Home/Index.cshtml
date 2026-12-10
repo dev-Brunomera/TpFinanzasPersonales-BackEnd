@@ -1,6 +1,7 @@
 @model ResumenDto
 @{
     ViewData["Title"] = "Inicio";
+    var cultura = new CultureInfo("es-AR"); // para mostrar los montos en pesos: $ 1.500,50
 }
 
 <h1 class="mb-4">Resumen de mis gastos</h1>
@@ -11,7 +12,7 @@
         <div class="card text-bg-success h-100">
             <div class="card-body">
                 <h6 class="card-title">Total gastado</h6>
-                <p class="fs-3 fw-bold mb-0">@Formato.Pesos(Model.TotalGastado)</p>
+                <p class="fs-3 fw-bold mb-0">@Model.TotalGastado.ToString("C2", cultura)</p>
             </div>
         </div>
     </div>
@@ -19,7 +20,7 @@
         <div class="card text-bg-primary h-100">
             <div class="card-body">
                 <h6 class="card-title">Gastado este mes</h6>
-                <p class="fs-3 fw-bold mb-0">@Formato.Pesos(Model.TotalMesActual)</p>
+                <p class="fs-3 fw-bold mb-0">@Model.TotalMesActual.ToString("C2", cultura)</p>
             </div>
         </div>
     </div>
@@ -46,10 +47,10 @@
             <div class="mb-3">
                 <div class="d-flex justify-content-between">
                     <span>@item.Categoria</span>
-                    <span>@Formato.Pesos(item.Total) (@item.Porcentaje%)</span>
+                    <span>@item.Total.ToString("C2", cultura) (@item.Porcentaje%)</span>
                 </div>
                 <div class="progress" role="progressbar" aria-label="@item.Categoria">
-                    <div class="progress-bar bg-success" style="width: @item.Porcentaje.ToString(System.Globalization.CultureInfo.InvariantCulture)%"></div>
+                    <div class="progress-bar bg-success" style="width: @item.Porcentaje.ToString(CultureInfo.InvariantCulture)%"></div>
                 </div>
             </div>
         }
@@ -71,10 +72,10 @@
                 @foreach (var gasto in Model.UltimosGastos)
                 {
                     <tr>
-                        <td>@Formato.Fecha(gasto.Fecha)</td>
+                        <td>@gasto.Fecha.ToString("dd/MM/yyyy")</td>
                         <td>@gasto.Descripcion</td>
                         <td>@gasto.CategoriaNombre</td>
-                        <td class="text-end">@Formato.Pesos(gasto.Monto)</td>
+                        <td class="text-end">@gasto.Monto.ToString("C2", cultura)</td>
                     </tr>
                 }
             </tbody>

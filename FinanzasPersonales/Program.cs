@@ -49,7 +49,7 @@ if (!app.Environment.IsDevelopment())
 
 // Usamos cultura "en-US" para que los decimales se escriban con PUNTO (ej: 1500.50).
 // Así no hay problemas entre el navegador, la validación y el servidor.
-// Para MOSTRAR los montos en formato argentino usamos Helpers/Formato.cs
+// Para MOSTRAR los montos en formato argentino cada vista usa la cultura "es-AR"
 var cultura = new CultureInfo("en-US");
 app.UseRequestLocalization(new RequestLocalizationOptions
 {

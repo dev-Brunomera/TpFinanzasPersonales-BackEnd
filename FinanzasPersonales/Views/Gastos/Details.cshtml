@@ -1,6 +1,7 @@
 @model GastoDto
 @{
     ViewData["Title"] = "Detalle del gasto";
+    var cultura = new CultureInfo("es-AR"); // para mostrar los montos en pesos: $ 1.500,50
 }
 
 <h1>Detalle del gasto</h1>
@@ -11,10 +12,10 @@
     <dd class="col-sm-9">@Model.Descripcion</dd>
 
     <dt class="col-sm-3">@Html.DisplayNameFor(m => m.Monto)</dt>
-    <dd class="col-sm-9">@Formato.Pesos(Model.Monto)</dd>
+    <dd class="col-sm-9">@Model.Monto.ToString("C2", cultura)</dd>
 
     <dt class="col-sm-3">@Html.DisplayNameFor(m => m.Fecha)</dt>
-    <dd class="col-sm-9">@Formato.Fecha(Model.Fecha)</dd>
+    <dd class="col-sm-9">@Model.Fecha.ToString("dd/MM/yyyy")</dd>
 
     <dt class="col-sm-3">@Html.DisplayNameFor(m => m.CategoriaNombre)</dt>
     <dd class="col-sm-9">

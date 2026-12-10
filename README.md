@@ -22,11 +22,10 @@ siguiendo **SOLID** y los patrones **Service, Repository, DTO y Mapper**.
 12. [Ejemplo completo: ¿qué pasa cuando creo un gasto?](#12-ejemplo-completo-qué-pasa-cuando-creo-un-gasto)
 13. [Validaciones y reglas de negocio](#13-validaciones-y-reglas-de-negocio)
 14. [Entity Framework Core y migraciones](#14-entity-framework-core-y-migraciones)
-15. [Extra: API REST](#15-extra-api-rest)
-16. [Guion para la defensa oral](#16-guion-para-la-defensa-oral)
-17. [Preguntas que te puede hacer el profesor](#17-preguntas-que-te-puede-hacer-el-profesor)
-18. [Tips para la defensa](#18-tips-para-la-defensa)
-19. [Problemas comunes y soluciones](#19-problemas-comunes-y-soluciones)
+15. [Guion para la defensa oral](#15-guion-para-la-defensa-oral)
+16. [Preguntas que te puede hacer el profesor](#16-preguntas-que-te-puede-hacer-el-profesor)
+17. [Tips para la defensa](#17-tips-para-la-defensa)
+18. [Problemas comunes y soluciones](#18-problemas-comunes-y-soluciones)
 
 ---
 
@@ -55,7 +54,6 @@ Al iniciar por primera vez, la base se crea sola con 4 categorías y 4 gastos de
 | CRUD | `GastosController` y `CategoriasController` tienen Create, Read (Index/Details), Update (Edit) y Delete. |
 | Relacionar dos conceptos | `Gasto` tiene `CategoriaId` (clave foránea) → relación **1 a N** con `Categoria`. Configurada en `Data/AppDbContext.cs`. |
 | Entity Framework Core con BD local | `AppDbContext` + SQL Server **LocalDB**. Cadena de conexión en `appsettings.json`. Migraciones en `Migrations/`. |
-| (Opcional) Web API | `Controllers/Api/GastosApiController.cs` expone `/api/gastos` en JSON. |
 | SOLID | Explicado en la [sección 9](#9-solid-aplicado-en-el-proyecto). |
 | Patrón Services | Carpeta `Services/` (`GastoService`, `CategoriaService`). |
 | Patrón Repositorio | Carpeta `Repositories/` (`GastoRepository`, `CategoriaRepository`). |
@@ -79,7 +77,7 @@ Al iniciar por primera vez, la base se crea sola con 4 categorías y 4 gastos de
 ## 4. Cómo abrirlo y ejecutarlo en Visual Studio
 
 ### Requisitos previos
-- **Visual Studio 2022/2026** con la carga de trabajo **"Desarrollo de ASP.NET y web"** (incluye .NET y LocalDB).
+- **Visual Studio 2026** con la carga de trabajo **"Desarrollo de ASP.NET y web"** (incluye .NET y LocalDB).
 - **.NET 10 SDK**.
 
 ### Pasos
@@ -141,8 +139,7 @@ FinanzasPersonales/
 ├── Controllers/             ← Reciben las peticiones del navegador
 │   ├── HomeController.cs
 │   ├── GastosController.cs
-│   ├── CategoriasController.cs
-│   └── Api/GastosApiController.cs   (extra: API REST)
+│   └── CategoriasController.cs
 │
 ├── Views/                   ← Pantallas (HTML + Razor)
 │   ├── Home/Index.cshtml
@@ -150,7 +147,6 @@ FinanzasPersonales/
 │   ├── Categorias/ (Index, Create, Edit, Details, Delete, _Formulario)
 │   └── Shared/_Layout.cshtml   (menú y estructura común)
 │
-├── Helpers/Formato.cs       ← Muestra montos como $ 1.500,50 y fechas dd/MM/yyyy
 ├── Migrations/              ← Generadas por EF Core (historial de la base)
 ├── appsettings.json         ← Cadena de conexión
 └── Program.cs               ← Punto de entrada: registra servicios y arranca la app
@@ -338,7 +334,7 @@ Es el **punto de entrada**. Hace 3 cosas:
 2. **Aplica las migraciones** (`Database.Migrate()`).
 3. Configura el **pipeline** (middlewares) y la **ruta por defecto** `{controller=Home}/{action=Index}/{id?}`.
 
-También configura la cultura `en-US` para que los decimales usen **punto** (ver [sección 19](#19-problemas-comunes-y-soluciones)).
+También configura la cultura `en-US` para que los decimales usen **punto** (ver [sección 18](#18-problemas-comunes-y-soluciones)).
 
 ---
 
@@ -389,7 +385,7 @@ Dónde se **ve** la relación en la app:
 | Patrón | Para qué sirve | En el proyecto |
 |---|---|---|
 | **Repository** | Aísla el acceso a datos. El resto del sistema no sabe si hay SQL Server, un archivo o una API. | `Repositories/` |
-| **Service** | Centraliza la lógica de negocio y la reutiliza (la usan el MVC y la API). | `Services/` |
+| **Service** | Centraliza la lógica de negocio en un solo lugar. | `Services/` |
 | **DTO** | Transporta datos entre capas sin exponer las entidades. | `DTOs/` |
 | **Mapper** | Convierte entre Entidad y DTO en un solo lugar. | `Mappers/` |
 | **MVC** | Separa Modelo (datos), Vista (pantalla) y Controlador (lógica de la petición). | Toda la app |
@@ -507,29 +503,7 @@ Server=(localdb)\MSSQLLocalDB;Database=FinanzasPersonalesDB;Trusted_Connection=T
 
 ---
 
-## 15. Extra: API REST
-
-El enunciado dice que *"también se puede conectar a una aplicación ASP.NET Core Web API"*. Se agregó `Controllers/Api/GastosApiController.cs`, que **reutiliza el mismo `IGastoService`** que el MVC (demuestra la ventaja de separar en capas).
-
-| Método | URL | Respuesta |
-|---|---|---|
-| GET | `/api/gastos` | Lista de gastos en JSON (200) |
-| GET | `/api/gastos?categoriaId=1` | Gastos de una categoría |
-| GET | `/api/gastos/1` | Un gasto (200) o 404 si no existe |
-| POST | `/api/gastos` | Crea un gasto (200) o 400 si hay errores |
-| DELETE | `/api/gastos/1` | Elimina (204) o 404 |
-
-Para probarlo: con la app corriendo, abrir en el navegador `http://localhost:5090/api/gastos`.
-
-Ejemplo de body para el POST (con Postman o similar):
-
-```json
-{ "descripcion": "Farmacia", "monto": 3500.50, "fecha": "2026-12-01", "categoriaId": 1 }
-```
-
----
-
-## 16. Guion para la defensa oral
+## 15. Guion para la defensa oral
 
 Una propuesta de orden (≈10 minutos):
 
@@ -545,11 +519,10 @@ Una propuesta de orden (≈10 minutos):
 3. **Arquitectura (2 min):** mostrar el diagrama de la [sección 6](#6-arquitectura-cómo-viaja-una-petición) y la estructura de carpetas.
 4. **Recorrer el código de "crear gasto" (3 min):** seguir el flujo de la [sección 12](#12-ejemplo-completo-qué-pasa-cuando-creo-un-gasto) abriendo cada archivo: `GastosController` → `GastoService` → `MappingProfile` → `GastoRepository` → `AppDbContext`.
 5. **SOLID y patrones (1 min):** la tabla de la [sección 9](#9-solid-aplicado-en-el-proyecto).
-6. **Extra (30 s):** mostrar `/api/gastos` en el navegador.
 
 ---
 
-## 17. Preguntas que te puede hacer el profesor
+## 16. Preguntas que te puede hacer el profesor
 
 **¿Por qué usan DTOs en vez de mandar la entidad a la vista?**
 Para no exponer la estructura de la base, para poner las validaciones del formulario en un lugar separado y para agregar datos que sólo sirven para mostrar (como `CategoriaNombre`). También evita el *over-posting*: el usuario no puede mandar campos que no estén en el DTO.
@@ -601,9 +574,9 @@ Primero escribimos las clases en C# y Entity Framework genera la base a partir d
 
 ---
 
-## 18. Tips para la defensa
+## 17. Tips para la defensa
 
-- 🔁 **Practicá la demo antes** y tené datos cargados. Si algo se rompe, borrá la base y volvé a correr la app (ver sección 19): se recrea sola con los datos de ejemplo.
+- 🔁 **Practicá la demo antes** y tené datos cargados. Si algo se rompe, borrá la base y volvé a correr la app (ver sección 18): se recrea sola con los datos de ejemplo.
 - 🗺️ Tené abierto el **diagrama de capas** y explicá siempre "de arriba hacia abajo": Controller → Service → Repository → DbContext.
 - 🔎 Usá **F12** (Ir a definición) en Visual Studio para saltar de un archivo a otro mientras explicás. Por ejemplo, F12 sobre `CrearAsync` en el controller te lleva a la interfaz; **Ctrl+F12** te lleva a la implementación.
 - 🐞 Mostrar un **punto de interrupción** (F9) en `GastoService.CrearAsync` y crear un gasto: se ve cómo llega el DTO con los datos. Queda muy bien.
@@ -614,7 +587,7 @@ Primero escribimos las clases en C# y Entity Framework genera la base a partir d
 
 ---
 
-## 19. Problemas comunes y soluciones
+## 18. Problemas comunes y soluciones
 
 **"No se puede conectar a (localdb)\MSSQLLocalDB"**
 Abrir una terminal y correr:
@@ -631,7 +604,7 @@ Drop-Database
 y después volver a ejecutar la app (F5); se recrea sola.
 
 **El monto con coma no se guarda bien**
-La app usa **punto** como separador decimal al cargar (ej: `1500.50`). Se configuró así en `Program.cs` (cultura `en-US`) porque el navegador, jQuery Validation y el servidor tienen que usar el mismo formato. Para **mostrar** los montos se usa el formato argentino (`$ 1.500,50`) con `Helpers/Formato.cs`. En el campo de tipo número, el navegador acomoda solo el separador.
+La app usa **punto** como separador decimal al cargar (ej: `1500.50`). Se configuró así en `Program.cs` (cultura `en-US`) porque el navegador, jQuery Validation y el servidor tienen que usar el mismo formato. Para **mostrar** los montos se usa el formato argentino (`$ 1.500,50`) indicando la cultura `es-AR` en cada vista: `@gasto.Monto.ToString("C2", cultura)`. En el campo de tipo número, el navegador acomoda solo el separador.
 
 **Error de versión de .NET al abrir**
 El proyecto es **.NET 10**. Verificá con `dotnet --list-sdks` que esté instalado y que Visual Studio esté actualizado.

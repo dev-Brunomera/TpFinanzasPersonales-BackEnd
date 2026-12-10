@@ -1,6 +1,7 @@
 @model CategoriaDto
 @{
     ViewData["Title"] = "Detalle de categoría";
+    var cultura = new CultureInfo("es-AR"); // para mostrar los montos en pesos: $ 1.500,50
 }
 
 <h1>Detalle de categoría</h1>
@@ -17,7 +18,7 @@
     <dd class="col-sm-9">@Model.CantidadGastos</dd>
 
     <dt class="col-sm-3">@Html.DisplayNameFor(m => m.TotalGastado)</dt>
-    <dd class="col-sm-9">@Formato.Pesos(Model.TotalGastado)</dd>
+    <dd class="col-sm-9">@Model.TotalGastado.ToString("C2", cultura)</dd>
 </dl>
 
 <a asp-controller="Gastos" asp-action="Index" asp-route-categoriaId="@Model.Id" class="btn btn-success">Ver gastos de esta categoría</a>
